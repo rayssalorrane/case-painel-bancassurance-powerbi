@@ -1,0 +1,16 @@
+{
+  "name": "TemaPainel",
+  "dataColors": [
+    "#1F4E8C",
+    "#4F86C6",
+    "#9CC0E8",
+    "#F2B84B",
+    "#E8747C",
+    "#16263F",
+    "#B86E00",
+    "#46556E"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#16263F",
+  "tableAccent": "#1F4E8C"
+}

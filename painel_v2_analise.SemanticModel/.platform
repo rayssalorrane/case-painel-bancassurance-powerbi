@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "painel_v2_analise"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "a0bd890b-8aaf-4c4a-b838-7fcba57fb051"
+  }
+}

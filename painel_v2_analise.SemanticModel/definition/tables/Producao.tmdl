@@ -1,0 +1,378 @@
+table Producao
+	lineageTag: 3740ba8b-844e-4fe9-a56d-128a3ddb747e
+
+	/// Soma do valor de prêmio dos produtos (assistências e seguros) vendidos.
+	measure Prêmio = SUM ( Producao[ValorPremio] )
+		formatString: "R$ "#,0
+		displayFolder: 1 Base
+		lineageTag: 453222dd-11f0-48e1-8555-71c2cb4d3424
+
+	/// Quantidade de produtos vendidos (linhas da base de produção).
+	measure 'Qtd Vendas' = COUNTROWS ( Producao )
+		formatString: #,0
+		displayFolder: 1 Base
+		lineageTag: e89478f1-7741-4016-afae-d34420d17a22
+
+	/// Quantidade de financiamentos de veículos realizados.
+	measure 'Qtd Financiamentos' = COUNTROWS ( Financiamentos )
+		formatString: #,0
+		displayFolder: 1 Base
+		lineageTag: 5d9153fd-b3fb-48d1-a8b0-7b4bbf541ee0
+
+	measure 'Última Data' = CALCULATE ( MAX ( Producao[Emissao] ), ALL ( Producao ) )
+		formatString: dd/mm/yyyy
+		displayFolder: 1 Base
+		lineageTag: 70acac26-49b7-4d79-8030-0fc0a5f4a490
+
+	/// Prêmio médio por produto vendido: Prêmio ÷ Qtd Vendas.
+	measure 'Ticket Médio' = DIVIDE ( [Prêmio], [Qtd Vendas] )
+		formatString: "R$ "#,0
+		displayFolder: 2 Ticket
+		lineageTag: dfad3444-ffbb-48b5-8b4a-221e81e6b437
+
+	measure 'Prêmio por Financiamento' = DIVIDE ( [Prêmio], [Qtd Financiamentos] )
+		formatString: "R$ "#,0
+		displayFolder: 2 Ticket
+		lineageTag: b89b73a1-ddb8-4968-b90a-2f0dbd792f12
+
+	/// Comissão paga aos agentes: soma de prêmio × taxa de comissão do produto.
+	measure 'Comissão Agentes' = SUMX ( Producao, Producao[ValorPremio] * RELATED ( Produtos[TaxaComissaoAgente] ) )
+		formatString: "R$ "#,0
+		displayFolder: 3 Comissão
+		lineageTag: 6586b68f-5ac1-4770-afca-0ff3db7ba65f
+
+	measure '% Comissão s/ Prêmio' = DIVIDE ( [Comissão Agentes], [Prêmio] )
+		formatString: 0.0%
+		displayFolder: 3 Comissão
+		lineageTag: 37a3b286-6df0-4dd5-9a13-9863f0893e25
+
+	/// Produtos vendidos do grupo ÷ financiamentos. O denominador não é filtrado por produto, pois Financiamentos não se relaciona com Produtos.
+	measure 'Penetração Grupo' = DIVIDE ( [Qtd Vendas], [Qtd Financiamentos] )
+		formatString: 0.0%
+		displayFolder: 4 Penetração
+		lineageTag: 3cc688e2-e36f-42fa-ada5-0e0187121242
+
+	/// Média de produtos vendidos por financiamento.
+	measure 'Penetração Total (prod. por fin.)' = DIVIDE ( [Qtd Vendas], [Qtd Financiamentos] )
+		formatString: 0.00
+		displayFolder: 4 Penetração
+		lineageTag: d42bd785-9feb-4de0-ae00-fc32434cd603
+
+	/// Prêmio no mesmo período do ano anterior. Fica em branco quando a base não tem o ano anterior (ex.: 2023).
+	measure 'Prêmio LY' =
+			VAR _Ult = [Última Data]
+			VAR _Ini = MIN ( Datas[Datas] )
+			VAR _Fim = MIN ( MAX ( Datas[Datas] ), _Ult )
+			VAR _PrimeiraData = CALCULATE ( MIN ( Datas[Datas] ), ALL ( Datas ) )
+			RETURN
+			    IF (
+			        EDATE ( _Ini, -12 ) < _PrimeiraData,
+			        BLANK (),  -- não existe ano anterior completo na base
+			    CALCULATE (
+			        [Prêmio],
+			        REMOVEFILTERS ( Datas ),
+			        DATESBETWEEN ( Datas[Datas], EDATE ( _Ini, -12 ), EDATE ( _Fim, -12 ) )
+			    )
+			    )
+		formatString: "R$ "#,0
+		displayFolder: 5 Ano anterior
+		lineageTag: 24643c42-9237-4e7b-a501-9ba5724d7256
+
+	measure 'Comissão LY' =
+			VAR _Ult = [Última Data]
+			VAR _Ini = MIN ( Datas[Datas] )
+			VAR _Fim = MIN ( MAX ( Datas[Datas] ), _Ult )
+			VAR _PrimeiraData = CALCULATE ( MIN ( Datas[Datas] ), ALL ( Datas ) )
+			RETURN
+			    IF (
+			        EDATE ( _Ini, -12 ) < _PrimeiraData,
+			        BLANK (),  -- não existe ano anterior completo na base
+			    CALCULATE (
+			        [Comissão Agentes],
+			        REMOVEFILTERS ( Datas ),
+			        DATESBETWEEN ( Datas[Datas], EDATE ( _Ini, -12 ), EDATE ( _Fim, -12 ) )
+			    )
+			    )
+		formatString: "R$ "#,0
+		displayFolder: 5 Ano anterior
+		lineageTag: 118d8b7f-eaeb-4dc6-892e-054becea04e5
+
+	measure 'Qtd Vendas LY' =
+			VAR _Ult = [Última Data]
+			VAR _Ini = MIN ( Datas[Datas] )
+			VAR _Fim = MIN ( MAX ( Datas[Datas] ), _Ult )
+			VAR _PrimeiraData = CALCULATE ( MIN ( Datas[Datas] ), ALL ( Datas ) )
+			RETURN
+			    IF (
+			        EDATE ( _Ini, -12 ) < _PrimeiraData,
+			        BLANK (),  -- não existe ano anterior completo na base
+			    CALCULATE (
+			        [Qtd Vendas],
+			        REMOVEFILTERS ( Datas ),
+			        DATESBETWEEN ( Datas[Datas], EDATE ( _Ini, -12 ), EDATE ( _Fim, -12 ) )
+			    )
+			    )
+		formatString: #,0
+		displayFolder: 5 Ano anterior
+		lineageTag: 20e758ad-82c7-4fc7-844b-d97fb2760263
+
+	measure 'Qtd Financiamentos LY' =
+			VAR _Ult = [Última Data]
+			VAR _Ini = MIN ( Datas[Datas] )
+			VAR _Fim = MIN ( MAX ( Datas[Datas] ), _Ult )
+			VAR _PrimeiraData = CALCULATE ( MIN ( Datas[Datas] ), ALL ( Datas ) )
+			RETURN
+			    IF (
+			        EDATE ( _Ini, -12 ) < _PrimeiraData,
+			        BLANK (),  -- não existe ano anterior completo na base
+			    CALCULATE (
+			        [Qtd Financiamentos],
+			        REMOVEFILTERS ( Datas ),
+			        DATESBETWEEN ( Datas[Datas], EDATE ( _Ini, -12 ), EDATE ( _Fim, -12 ) )
+			    )
+			    )
+		formatString: #,0
+		displayFolder: 5 Ano anterior
+		lineageTag: 4646ea76-610c-499b-b0a6-b92beac7ac0b
+
+	measure 'Ticket LY' = DIVIDE ( [Prêmio LY], [Qtd Vendas LY] )
+		formatString: "R$ "#,0
+		displayFolder: 5 Ano anterior
+		lineageTag: 5359650c-3f30-4006-be51-46125ecc195f
+
+	measure 'Penetração LY' = DIVIDE ( [Qtd Vendas LY], [Qtd Financiamentos LY] )
+		formatString: 0.0%
+		displayFolder: 5 Ano anterior
+		lineageTag: ee07aa8e-e40b-4a1e-86b7-cc7db0f032d1
+
+	/// Variação percentual do prêmio contra o mesmo período do ano anterior.
+	measure 'Δ Prêmio %' = DIVIDE ( [Prêmio] - [Prêmio LY], [Prêmio LY] )
+		formatString: 0.0%
+		displayFolder: 6 Variação
+		lineageTag: c41f98eb-caa0-4266-b25b-76ca3e54d09d
+
+	measure 'Δ Prêmio Texto' =
+			VAR _d = [Δ Prêmio %]
+			RETURN IF ( ISBLANK ( _d ), "Sem ano anterior para comparar", IF ( _d >= 0, "▲ +", "▼ −" ) & FORMAT ( ABS ( _d ), "0.0%" ) & "  vs. ano anterior" )
+		displayFolder: 6 Variação
+		lineageTag: 8fddbe13-f5f4-4317-b430-261a0b7a5442
+
+	measure 'Δ Comissão %' = DIVIDE ( [Comissão Agentes] - [Comissão LY], [Comissão LY] )
+		formatString: 0.0%
+		displayFolder: 6 Variação
+		lineageTag: ebdb9b7e-e735-47a6-b85c-2429848e9b31
+
+	measure 'Δ Comissão Texto' =
+			VAR _d = [Δ Comissão %]
+			RETURN IF ( ISBLANK ( _d ), "Sem ano anterior para comparar", IF ( _d >= 0, "▲ +", "▼ −" ) & FORMAT ( ABS ( _d ), "0.0%" ) & "  vs. ano anterior" )
+		displayFolder: 6 Variação
+		lineageTag: e6486df5-68e6-4326-ad3a-36e5b32a6eb8
+
+	measure 'Δ Ticket %' = DIVIDE ( [Ticket Médio] - [Ticket LY], [Ticket LY] )
+		formatString: 0.0%
+		displayFolder: 6 Variação
+		lineageTag: 2ba04f95-a724-4f7d-89c4-a8a944f7283c
+
+	measure 'Δ Ticket Texto' =
+			VAR _d = [Δ Ticket %]
+			RETURN IF ( ISBLANK ( _d ), "Sem ano anterior para comparar", IF ( _d >= 0, "▲ +", "▼ −" ) & FORMAT ( ABS ( _d ), "0.0%" ) & "  vs. ano anterior" )
+		displayFolder: 6 Variação
+		lineageTag: 2fa66354-779b-4b1b-b41c-b2fb611a64ce
+
+	measure 'Δ Financiamentos %' = DIVIDE ( [Qtd Financiamentos] - [Qtd Financiamentos LY], [Qtd Financiamentos LY] )
+		formatString: 0.0%
+		displayFolder: 6 Variação
+		lineageTag: 1b3c19a0-5acd-4647-af28-257969ab787b
+
+	measure 'Δ Financiamentos Texto' =
+			VAR _d = [Δ Financiamentos %]
+			RETURN IF ( ISBLANK ( _d ), "Sem ano anterior para comparar", IF ( _d >= 0, "▲ +", "▼ −" ) & FORMAT ( ABS ( _d ), "0.0%" ) & "  vs. ano anterior" )
+		displayFolder: 6 Variação
+		lineageTag: ee28b952-22ca-417e-9b7e-5234e50f6892
+
+	measure 'Δ Vendas %' = DIVIDE ( [Qtd Vendas] - [Qtd Vendas LY], [Qtd Vendas LY] )
+		formatString: 0.0%
+		displayFolder: 6 Variação
+		lineageTag: d318f7cd-16a8-44c9-8289-c8577dfa64f8
+
+	measure 'Δ Vendas Texto' =
+			VAR _d = [Δ Vendas %]
+			RETURN IF ( ISBLANK ( _d ), "Sem ano anterior para comparar", IF ( _d >= 0, "▲ +", "▼ −" ) & FORMAT ( ABS ( _d ), "0.0%" ) & "  vs. ano anterior" )
+		displayFolder: 6 Variação
+		lineageTag: ba7da131-48b1-471e-a827-0b503dee6950
+
+	/// Posição do agente no ranking de prêmio, considerando os filtros aplicados.
+	measure 'Ranking Prêmio' = RANKX ( ALLSELECTED ( Agentes[AgenteNome] ), [Prêmio] )
+		formatString: 0
+		displayFolder: 7 Ranking
+		lineageTag: 1c864641-0f37-462e-946c-bdfee5fdaf79
+
+	measure Subtítulo = "Base até " & FORMAT ( [Última Data], "dd/mm/yyyy" ) & " · " & FORMAT ( [Qtd Financiamentos], "#,0" ) & " financiamentos"
+		displayFolder: 8 Texto
+		lineageTag: 56567764-4c66-470c-8982-9d290617b964
+
+	measure 'Cor Δ Prêmio' = VAR _d = [Δ Prêmio %] RETURN IF ( ISBLANK ( _d ), "#46556E", IF ( _d >= 0, "#17653F", "#A3271F" ) )
+		displayFolder: 6 Variação
+		lineageTag: 0f494ce9-7591-4a00-978e-99c98f8277a5
+
+	measure 'Cor Δ Comissão' = VAR _d = [Δ Comissão %] RETURN IF ( ISBLANK ( _d ), "#46556E", IF ( _d >= 0, "#17653F", "#A3271F" ) )
+		displayFolder: 6 Variação
+		lineageTag: 149ee55e-e64b-49ca-9c01-3c2eef0c9255
+
+	measure 'Cor Δ Ticket' = VAR _d = [Δ Ticket %] RETURN IF ( ISBLANK ( _d ), "#46556E", IF ( _d >= 0, "#17653F", "#A3271F" ) )
+		displayFolder: 6 Variação
+		lineageTag: 10ad4810-26c8-4fa2-b33b-e4f199d919dd
+
+	measure 'Cor Δ Financiamentos' = VAR _d = [Δ Financiamentos %] RETURN IF ( ISBLANK ( _d ), "#46556E", IF ( _d >= 0, "#17653F", "#A3271F" ) )
+		displayFolder: 6 Variação
+		lineageTag: 304e3efb-53a3-404b-a9bc-e731c55cdc0a
+
+	measure 'Cor Δ Vendas' = VAR _d = [Δ Vendas %] RETURN IF ( ISBLANK ( _d ), "#46556E", IF ( _d >= 0, "#17653F", "#A3271F" ) )
+		displayFolder: 6 Variação
+		lineageTag: c28dc98e-3c3f-4f21-826e-3665a3afedee
+
+	measure 'Cor Prod/Fin' = IF ( [Penetração Total (prod. por fin.)] < 3, "#A3271F", "#16263F" )
+		displayFolder: 7 Ranking
+		lineageTag: af001ba5-6f86-46b5-9ff1-8d73cc4ef5ef
+
+	/// Diferença, em pontos percentuais, entre a penetração do período e a do mesmo período do ano anterior.
+	measure 'Δ Penetração (p.p.)' =
+			VAR _LY = [Penetração LY]
+			RETURN IF ( ISBLANK ( _LY ), BLANK (), [Penetração Grupo] - _LY )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 9 Análise v2
+		lineageTag: de098c34-2196-4f31-8834-4849a32e772a
+
+	/// Frase que compara a variação do prêmio com a variação dos financiamentos.
+	measure 'Insight Crescimento' =
+			VAR _dP = [Δ Prêmio %]
+			VAR _dF = [Δ Financiamentos %]
+			RETURN
+			    IF (
+			        ISBLANK ( _dP ),
+			        "Selecione 2024 ou 2025 para comparar com o mesmo período do ano anterior.",
+			        "O prêmio " & IF ( _dP >= 0, "cresceu ", "caiu " ) & FORMAT ( ABS ( _dP ), "0%" )
+			            & " enquanto os financiamentos " & IF ( _dF >= 0, "cresceram ", "caíram " ) & FORMAT ( ABS ( _dF ), "0%" )
+			            & IF ( _dP > _dF, ". Ou seja, cada financiamento passou a gerar mais prêmio.", "." )
+			    )
+		displayFolder: 9 Análise v2
+		lineageTag: 62863e44-26cb-4e6e-91d8-eea5f890ba61
+
+	/// Frase que aponta o grupo de produto com a maior alta de penetração e a evolução do ticket médio.
+	measure 'Insight Penetração' =
+			VAR _t =
+			    ADDCOLUMNS (
+			        VALUES ( Produtos[Grupo Produto] ),
+			        "@atual", [Penetração Grupo],
+			        "@ly", [Penetração LY]
+			    )
+			VAR _top = TOPN ( 1, FILTER ( _t, NOT ISBLANK ( [@ly] ) ), [@atual] - [@ly], DESC )
+			VAR _grupo = MAXX ( _top, Produtos[Grupo Produto] )
+			VAR _de = MAXX ( _top, [@ly] )
+			VAR _para = MAXX ( _top, [@atual] )
+			RETURN
+			    IF (
+			        ISBLANK ( [Penetração LY] ),
+			        "Sem ano anterior na base para comparar a penetração.",
+			        "Maior avanço de penetração: " & _grupo & ", de " & FORMAT ( _de, "0%" ) & " para " & FORMAT ( _para, "0%" )
+			            & " dos financiamentos. Ticket médio: de R$ " & FORMAT ( [Ticket LY], "#,0" ) & " para R$ " & FORMAT ( [Ticket Médio], "#,0" ) & "."
+			    )
+		displayFolder: 9 Análise v2
+		lineageTag: 920646e9-cd7b-463a-9c34-cf20ba391035
+
+	/// Agentes com volume de financiamentos acima da mediana e produtos por financiamento abaixo da mediana, e o prêmio potencial se atingissem a mediana.
+	measure 'Insight Oportunidade' =
+			VAR _ag =
+			    ADDCOLUMNS (
+			        VALUES ( Agentes[AgenteNome] ),
+			        "@fin", [Qtd Financiamentos],
+			        "@pf", [Penetração Total (prod. por fin.)]
+			    )
+			VAR _medFin = MEDIANX ( _ag, [@fin] )
+			VAR _medPf = MEDIANX ( _ag, [@pf] )
+			VAR _alvo = FILTER ( _ag, [@fin] >= _medFin && [@pf] < _medPf )
+			VAR _n = COUNTROWS ( _alvo )
+			VAR _nomes = CONCATENATEX ( TOPN ( 3, _alvo, [@fin], DESC ), Agentes[AgenteNome], ", ", [@fin], DESC )
+			VAR _ganho = SUMX ( _alvo, ( _medPf - [@pf] ) * [@fin] ) * [Ticket Médio]
+			RETURN
+			    IF (
+			        _n = 0,
+			        "Nenhum agente com alto volume e baixa venda cruzada no filtro atual.",
+			        _n & " agentes com muitos financiamentos vendem pouco por financiamento (ex.: " & _nomes
+			            & "). Na mediana de " & FORMAT ( _medPf, "0.0" ) & " produtos por financiamento, seriam +R$ "
+			            & FORMAT ( _ganho / 1000000, "0.0" ) & " mi em prêmio."
+			    )
+		displayFolder: 9 Análise v2
+		lineageTag: 0913a18c-0321-4f0a-8d5e-1719da69aeb5
+
+	/// Mediana de produtos por financiamento entre os agentes (linha de referência do gráfico de dispersão).
+	measure 'Mediana Prod/Fin' = MEDIANX ( ALLSELECTED ( Agentes[AgenteNome] ), [Penetração Total (prod. por fin.)] )
+		formatString: 0.00
+		displayFolder: 9 Análise v2
+		lineageTag: d596fc51-1072-4c16-85b9-a88fbe3fcb75
+
+	column Emissao
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy
+		lineageTag: 788d56c0-c7ec-4e44-a962-19e36d477d05
+		summarizeBy: none
+		sourceColumn: Emissao
+
+	column Produto
+		dataType: string
+		isHidden
+		lineageTag: c8629d28-070b-4ff9-8ca5-8ca9380e4bc0
+		summarizeBy: none
+		sourceColumn: Produto
+
+	column CdAgente
+		dataType: int64
+		isHidden
+		lineageTag: 7d3d2f90-645d-442e-a8e2-47623a6e2b54
+		summarizeBy: none
+		sourceColumn: CdAgente
+
+	column ValorPremio
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: 97db71ca-ac6a-4e28-b43e-f0639132e54a
+		summarizeBy: sum
+		sourceColumn: ValorPremio
+
+	/// Laranja para agentes com financiamentos acima da mediana e produtos por financiamento abaixo da mediana (os mesmos da frase de oportunidade); azul para os demais.
+	measure 'Cor Agente Oportunidade' = ```
+			VAR _ag =
+			    ADDCOLUMNS (
+			        ALLSELECTED ( Agentes[AgenteNome] ),
+			        "@fin", [Qtd Financiamentos],
+			        "@pf", [Penetração Total (prod. por fin.)]
+			    )
+			VAR _medFin = MEDIANX ( _ag, [@fin] )
+			VAR _medPf = MEDIANX ( _ag, [@pf] )
+			RETURN
+			    IF (
+			        [Qtd Financiamentos] >= _medFin && [Penetração Total (prod. por fin.)] < _medPf,
+			        "#E07A1F",
+			        "#1F4E8C"
+			    )
+			```
+		displayFolder: 9 Análise v2
+
+	partition Producao = m
+		mode: import
+		source =
+				let
+				    Fonte = Excel.Workbook(File.Contents(CaminhoArquivo), null, true),
+				    Aba = Fonte{[Item="2.Base_Produção", Kind="Sheet"]}[Data],
+				    Cab = Table.PromoteHeaders(Aba, [PromoteAllScalars=true]),
+				    Tipos = Table.TransformColumnTypes(Cab, {
+					{"Emissao", type date},
+					{"Produto", type text},
+					{"CdAgente", Int64.Type},
+					{"ValorPremio", type number}
+				    })
+				in
+				    Tipos
+

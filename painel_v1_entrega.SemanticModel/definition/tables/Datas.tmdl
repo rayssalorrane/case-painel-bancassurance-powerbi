@@ -1,0 +1,62 @@
+table Datas
+	lineageTag: b69dc96a-dbc4-46db-a4aa-aa7bcd9750cf
+	dataCategory: Time
+
+	column Datas
+		dataType: dateTime
+		isUnique
+		formatString: dd/mm/yyyy
+		lineageTag: 677c2d78-b6b3-470a-a18c-ad004c74009d
+		summarizeBy: none
+		sourceColumn: Datas
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Dia
+		dataType: string
+		lineageTag: 14f5e878-8b73-4a59-8128-e757e52c0ea4
+		summarizeBy: none
+		sourceColumn: Dia
+		sortByColumn: DiaNum
+
+	column Ano = YEAR ( Datas[Datas] )
+		dataType: int64
+		lineageTag: d20d1549-c474-4d87-8d2e-1fd8d98ad8db
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column DiaNum = WEEKDAY ( Datas[Datas], 2 )
+		dataType: int64
+		isHidden
+		lineageTag: 7ee0377c-2a26-4707-bb3f-a6ffc1d491e6
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column AnoMês = FORMAT ( Datas[Datas], "yyyy-mm" )
+		dataType: string
+		isHidden
+		lineageTag: c5bad77e-7b3c-4f43-bfcf-058ec8999cca
+		summarizeBy: none
+
+	column Mês = FORMAT ( Datas[Datas], "mmm/yy" )
+		dataType: string
+		lineageTag: b5828328-a9a7-4a73-82f1-6eefa1713a90
+		summarizeBy: none
+		sortByColumn: AnoMês
+
+	partition Datas = m
+		mode: import
+		source =
+				let
+				    Fonte = Excel.Workbook(File.Contents(CaminhoArquivo), null, true),
+				    Aba = Fonte{[Item="3.Datas", Kind="Sheet"]}[Data],
+				    Cab = Table.PromoteHeaders(Aba, [PromoteAllScalars=true]),
+				    Tipos = Table.TransformColumnTypes(Cab, {
+					{"Datas", type date},
+					{"Dia", type text}
+				    })
+				in
+				    Tipos
+

@@ -1,0 +1,46 @@
+table Agentes
+	lineageTag: 74b87f0b-4d1f-44d8-b874-e1719ef48375
+
+	/// Código do agente (chave das bases de financiamentos e produção)
+	column Agente
+		dataType: int64
+		isHidden
+		lineageTag: 677b3d96-c989-4337-9dae-aa9a17fb8a9a
+		summarizeBy: none
+		sourceColumn: Agente
+
+	column AgenteNome
+		dataType: string
+		lineageTag: a646cd17-e2ed-4b49-92c2-a9f1ca0b8536
+		summarizeBy: none
+		sourceColumn: AgenteNome
+
+	column Grupo
+		dataType: string
+		lineageTag: 1aa5250d-bef3-4ea5-91a9-3fc0cf2c243c
+		summarizeBy: none
+		sourceColumn: Grupo
+
+	/// Porte do agente: Pequeno, Médio ou Grande
+	column ClassificacaoTamanho
+		dataType: string
+		lineageTag: aeb064e6-04c8-4d95-a9c4-cbe9de15371c
+		summarizeBy: none
+		sourceColumn: ClassificacaoTamanho
+
+	partition Agentes = m
+		mode: import
+		source =
+				let
+				    Fonte = Excel.Workbook(File.Contents(CaminhoArquivo), null, true),
+				    Aba = Fonte{[Item="5.Agentes", Kind="Sheet"]}[Data],
+				    Cab = Table.PromoteHeaders(Aba, [PromoteAllScalars=true]),
+				    Tipos = Table.TransformColumnTypes(Cab, {
+					{"Agente", Int64.Type},
+					{"AgenteNome", type text},
+					{"Grupo", type text},
+					{"ClassificacaoTamanho", type text}
+				    })
+				in
+				    Tipos
+

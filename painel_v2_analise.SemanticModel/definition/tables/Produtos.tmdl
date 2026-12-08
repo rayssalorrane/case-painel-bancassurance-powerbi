@@ -1,0 +1,52 @@
+table Produtos
+	lineageTag: 615ceecf-d46d-48e2-b777-18bb5d5b00b3
+
+	column Produto
+		dataType: string
+		lineageTag: d9ce22eb-c7c2-4c56-8f9a-e65597a2b253
+		summarizeBy: none
+		sourceColumn: Produto
+
+	column Duração
+		dataType: string
+		lineageTag: 0ea94435-ea3f-4a66-a7c6-504fc5e5511b
+		summarizeBy: none
+		sourceColumn: Duração
+
+	column Tipo
+		dataType: string
+		lineageTag: ab71149c-58cc-4d3f-bc91-6a2f2fd4d351
+		summarizeBy: none
+		sourceColumn: Tipo
+
+	column 'Grupo Produto'
+		dataType: string
+		lineageTag: a407d0b9-d036-43fa-8993-bc41f249d09f
+		summarizeBy: none
+		sourceColumn: Grupo Produto
+
+	/// Percentual do prêmio pago ao agente como comissão
+	column TaxaComissaoAgente
+		dataType: double
+		formatString: 0%
+		lineageTag: 7faebd47-1f61-4ea8-a957-7b12a2a219e1
+		summarizeBy: none
+		sourceColumn: TaxaComissaoAgente
+
+	partition Produtos = m
+		mode: import
+		source =
+				let
+				    Fonte = Excel.Workbook(File.Contents(CaminhoArquivo), null, true),
+				    Aba = Fonte{[Item="4.Produtos", Kind="Sheet"]}[Data],
+				    Cab = Table.PromoteHeaders(Aba, [PromoteAllScalars=true]),
+				    Tipos = Table.TransformColumnTypes(Cab, {
+					{"Produto", type text},
+					{"Duração", type text},
+					{"Tipo", type text},
+					{"Grupo Produto", type text},
+					{"TaxaComissaoAgente", type number}
+				    })
+				in
+				    Tipos
+

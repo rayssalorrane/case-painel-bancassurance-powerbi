@@ -1,0 +1,48 @@
+table Financiamentos
+	lineageTag: 219401e6-6586-48d0-944a-8ae2330e7eaf
+
+	column DtEmissao
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy
+		lineageTag: 6e043d67-043b-425e-82d2-6aa54aac905b
+		summarizeBy: none
+		sourceColumn: DtEmissao
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column SegmentoCliente
+		dataType: string
+		lineageTag: efcdb94e-d956-40e9-b000-41f114c526be
+		summarizeBy: none
+		sourceColumn: SegmentoCliente
+
+	column CodAgente
+		dataType: int64
+		isHidden
+		lineageTag: 4bfe8a86-5b6d-4fcf-b40e-6a64f5861fe0
+		summarizeBy: none
+		sourceColumn: CodAgente
+
+	column AnoVeiculo
+		dataType: int64
+		lineageTag: 9c702a30-c817-48be-8ba7-289b10d9c25c
+		summarizeBy: none
+		sourceColumn: AnoVeiculo
+
+	partition Financiamentos = m
+		mode: import
+		source =
+				let
+				    Fonte = Excel.Workbook(File.Contents(CaminhoArquivo), null, true),
+				    Aba = Fonte{[Item="1.Base_Financiamentos", Kind="Sheet"]}[Data],
+				    Cab = Table.PromoteHeaders(Aba, [PromoteAllScalars=true]),
+				    Tipos = Table.TransformColumnTypes(Cab, {
+					{"DtEmissao", type date},
+					{"SegmentoCliente", type text},
+					{"CodAgente", Int64.Type},
+					{"AnoVeiculo", Int64.Type}
+				    })
+				in
+				    Tipos
+

@@ -1,0 +1,5 @@
+expression CaminhoArquivo = "C:\caminho\para\Base_Case_Omni.xlsx" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: fc197a09-f008-4185-b995-60e72e6c644b
+
+	annotation PBI_ResultType = Text
+

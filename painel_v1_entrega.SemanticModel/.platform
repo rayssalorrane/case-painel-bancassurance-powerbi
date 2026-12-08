@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "painel_v1_entrega"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "d7eee4f1-1b76-4fa2-a0ae-f08d1048aaf1"
+  }
+}

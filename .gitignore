@@ -1,0 +1,8 @@
+# Power BI: cache local (contém os dados importados) e configurações da máquina
+**/.pbi/cache.abf
+**/.pbi/localSettings.json
+**/.pbi/editorSettings.json
+# Arquivos com dados embutidos não são publicados
+*.pbix
+*.xlsx
+*.csv

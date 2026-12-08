@@ -1,0 +1,19 @@
+relationship rel_1
+	fromColumn: Financiamentos.DtEmissao
+	toColumn: Datas.Datas
+
+relationship rel_2
+	fromColumn: Producao.Emissao
+	toColumn: Datas.Datas
+
+relationship rel_3
+	fromColumn: Financiamentos.CodAgente
+	toColumn: Agentes.Agente
+
+relationship rel_4
+	fromColumn: Producao.CdAgente
+	toColumn: Agentes.Agente
+
+relationship rel_5
+	fromColumn: Producao.Produto
+	toColumn: Produtos.Produto
